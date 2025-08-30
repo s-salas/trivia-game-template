@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        font-family: "Segoe UI";
+        background-color: #f5f8fa;
+        color: #0d1a26;
+        padding: 3rem;
+      }
+
+      .board {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .row {
+        display: flex;
+        justify-content: center;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+      }
+
+      .col {
+        flex: 1;
+        text-align: center;
+        padding: 2px;
+      }
+
+      @font-face {
+        font-family: "Inter Var";
+        src: url("Inter-Variable.woff2") format("woff2-variations");
+        font-weight: 100 900;
+      }
+
+      .question-tile {
+        margin: 0.1rem;
+        padding: 1.5rem;
+        background-color: #0b4a8b;
+        color: white;
+        font-family: "Inter Var", sans-serif;
+        font-weight: 500;
+        font-variation-settings: "wght" 500;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+        cursor: pointer;
+        font-size: 1.5rem;
+      }
+
+      .question-tile.clicked {
+        background-color: #a3bcd8;
+      }
+
+      .question-tile:hover {
+        font-variation-settings: "wght" 700;
+      }
+
+      /* Team Form */
+      .team-form-container {
+        margin: 1.5rem;
+      }
+
+      .team-form-container input[type="text"] {
+        padding: 0.4rem;
+        margin-right: 0.3rem;
+        border-radius: 4px;
+        border-width: 1px;
+      }
+
+      .team-form-container button {
+        background-color: #0b4a8b;
+        color: white;
+        margin-bottom: 10px;
+        padding: 0.5rem;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .team-form-container button:hover {
+        font-variation-settings: "wght" 700;
+      }
+
+      .add-player-container {
+        margin: 1rem;
+      }
+
+      .add-player-container input[type="text"] {
+        padding: 0.4rem;
+        margin-right: 0.3rem;
+        border-radius: 4px;
+        border-width: 1px;
+      }
+
+      .add-player-container button {
+        background-color: #0b4a8b;
+        color: white;
+        margin-bottom: 10px;
+        padding: 0.5rem;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .add-player-container button:hover {
+        font-variation-settings: "wght" 700;
+      }
+
+      /* Scores */
+      #scores h2 {
+        text-align: center;
+      }
+
+      .team-scores-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0.75rem;
+      }
+
+      .team-scores-header .center-column {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      .team-scores-header .left-column {
+        flex: 1;
+        display: flex;
+        justify-content: flex-start;
+      }
+
+      .team-scores-header .right-column {
+        flex: 1;
+      }
+
+      .team-scores-header h2 {
+        margin: 0;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.65);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .modal-content {
+        background: #0b4a8b;
+        padding: 20px 20px 20px 20px; 
+        border-radius: 8px;
+        max-width: 600px;
+        width: 90%;
+        color: #f5f8fa;
+        position: relative; 
+      }
+
+      .modal-header {
+        padding-right: 30px;
+      }
+
+      .modal-header h2 {
+        color: #f5f8fa;
+      }
+
+      .modal-close-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        font-size: 1.8rem;
+        background: none;
+        border: none;
+        color: #f5f8fa;
+        cursor: pointer;
+        font-weight: bold;
+        line-height: 1;
+        transition: color 0.3s ease, text-shadow 0.3s ease;
+      }
+
+      .modal-close-btn:hover {
+        text-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+
+      .modal-question {
+        font-size: 22px;
+        margin: 15px 0;
+      }
+
+      .modal-timer-container {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      #timer-display {
+        font-size: 20px;
+        margin-top: auto;
+        margin-bottom: auto;
+      }
+
+      .timer-buttons button {
+        background-color: #f5f8fa;
+        width: 4.5rem;
+        padding: 0.5rem;
+        color: #012763;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        border-radius: 6px;
+        border: none;
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-right: 0.3rem;
+        border: none;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .timer-buttons button:hover {
+        font-variation-settings: "wght" 700;
+        box-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+
+      .show-answer-btn {
+        margin-top: auto;
+        margin-bottom: auto;
+        padding: 0.5rem;
+        color: #012763;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        background: #f5f8fa;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .show-answer-btn:hover {
+        font-variation-settings: "wght" 700;
+        box-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+
+      .answer-text {
+        font-size: 22px;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .modal-points p {
+        color: #f5f8fa;
+      }
+
+      .modal-points button {
+        margin-bottom: 10px;
+        padding: 0.5rem;
+        color: #012763;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        background: #f5f8fa;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .modal-points button:hover {
+        font-variation-settings: "wght" 700;
+        box-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+      #scores .row {
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      #scores .col {
+        flex: 0 0 auto;
+      }
+    </style>
+    <title>Trivia Game</title>
+  </head>
+  <body>
+    <div class="container mt-5" id="app">
+      <div id="board" class="board"></div>
+    </div>
+    <div id="modal"></div>
+    <script>
+      window.onload = function () {
+      /* 
+      I have this set to four categories for the example, but you can add more by following 
+      the format in the line below and adding a comma with the category written in quotation 
+      marks. They can be single or double quotation marks. If you're using one within the 
+      content itself, you'll have to use the other kind to wrap around it.
+      Examples:
+      "Taylor's Version"
+      'Who sang "Blank Space"?'
+      */
+        const categories = ["1989", "Red", "folklore", "The Tortured Poets Department"];
+
+        const questions = [
+          // category 1 (1989)
+          [
+            "What do we never go out of?",
+            "I stay out too late. Got nothing in my _____.",
+            "What's been waiting for you?",
+            "What's how it works?",
+            "What is she staring at in Wildest Dreams?",
+          ],
+          // category 2 (Red)
+          [
+            "I don't know about you, but I'm feeling ___.",
+            "What kind of car does it feel like she's driving down a dead end street?",
+            "What animal famously covered I Knew You Were Trouble?",
+            "Where did she leave her scarf?",
+            "What are they never, ever, ever going to do?",
+          ],
+          // category 3 (folklore)
+          [
+            "Who spread rumors about James?",
+            "What has she seen before?",
+            "Where did they meet behind?",
+            "What color did they dye the dog?",
+            "She felt like an old _____?",
+          ],
+          // category 4 (The Tortured Poets Department)
+          [
+            "Why wasn't she sent away?",
+            "You're not Dylan Thomas, I'm not _____",
+            "What are the only things he breaks?",
+            "How and where are the longings locked?",
+            "Where did he leave his typewriter?",
+          ],
+          /*
+          You can add more questions for additional categories as needed by copying the template below and pasting it above (below the last closing bracket and comma)
+        
+          [
+            "question 1",
+            "question 2",
+            "question 3",
+            "question 4",
+            "question 5",
+          ],
+
+          Same thing for the answers list below.
+          */
+        ];
+
+        const answers = [
+          // Category 1
+          [
+            "Style.",
+            "Brain.",
+            "New York.",
+            "How you get the girl.",
+            "The sunset.",
+          ],
+          // Category 2
+          [
+            "22.",
+            "Maserati.",
+            "A goat.",
+            "At his sister's house.",
+            "Get back together.",
+          ],
+          // Category 3
+          [
+            "Inez.",
+            "This film.",
+            "The mall.",
+            "Key lime green.",
+            "Cardigan"
+          ],
+          // Category 4
+          [
+            "They forgot to come and get her.",
+            "Patti Smith.",
+            "His favorite toys.",
+            "In lower case inside a vault.",
+            "At her apartment."
+          ],
+        ];
+
+        let clickedQuestions = questions.map(() => Array(5).fill(false));
+
+        function renderBoard() {
+          const board = document.getElementById("board");
+          board.innerHTML = "";
+
+          const headerRow = document.createElement("div");
+          headerRow.className = "row";
+          categories.forEach((category) => {
+            const col = document.createElement("div");
+            col.className = "col";
+            col.innerHTML = `<h2>${category}</h2>`;
+            headerRow.appendChild(col);
+          });
+          board.appendChild(headerRow);
+
+          for (let questionId = 0; questionId < 5; questionId++) {
+            const row = document.createElement("div");
+            row.className = "row";
+            for (let catIndex = 0; catIndex < categories.length; catIndex++) {
+              const col = document.createElement("div");
+              col.className = "col";
+
+              const tile = document.createElement("div");
+              tile.className = "question-tile";
+              if (clickedQuestions[catIndex][questionId]) {
+                tile.classList.add("clicked");
+              }
+              tile.textContent = (questionId + 1) * 100;
+              tile.onclick = () => handleQuestionClick(catIndex, questionId);
+
+              col.appendChild(tile);
+              row.appendChild(col);
+            }
+            board.appendChild(row);
+          }
+        }
+
+        renderBoard();
+
+        let showModal = false;
+        let currentCategory = "";
+        let currentPoints = 0;
+        let currentQuestion = "";
+        let currentAnswer = "";
+
+        let teams = [];
+
+        let editingIndex = null;
+        let editedName = "";
+        let newPlayerName = {};
+
+        function renderTeamHeader() {
+          let headerDiv = document.getElementById("teamScoresHeader");
+          if (!headerDiv) {
+            headerDiv = document.createElement("div");
+            headerDiv.id = "teamScoresHeader";
+            headerDiv.className = "team-scores-header";
+            document.getElementById("app").appendChild(headerDiv);
+          }
+
+          headerDiv.innerHTML = `
+            <div class="left-column">
+              <div class="team-form-container">  
+                <input type="text" placeholder="Team name" value="${newTeamName}" 
+                oninput="handleTeamNameInput(this.value)" 
+                onkeydown="if(event.key==='Enter') handleAddTeam()" />
+                <button onclick="handleAddTeam()">Add Team</button>
+              </div>
+            </div>
+            <div class="center-column">
+              <h2>Scores</h2>
+            </div>
+            <div class="right-column"></div>
+          `;
+        }
+
+        function handleNameClick(teamIndex, playerIndex) {
+          editingIndex = { teamIndex, playerIndex };
+          editedName = teams[teamIndex].players[playerIndex].name;
+          render();
+        }
+
+        function handleNameSave(teamIndex, playerIndex) {
+          if (editedName.trim()) {
+            teams[teamIndex].players[playerIndex].name = editedName.trim();
+            editingIndex = null;
+            editedName = "";
+            render();
+          }
+        }
+
+        function handleNewPlayerInput(teamIndex, value) {
+          newPlayerName[teamIndex] = value;
+        }
+
+        function handleAddPlayer(teamIndex) {
+          const name = (newPlayerName[teamIndex] || "").trim();
+          if (name) {
+            teams[teamIndex].players.push({ name });
+            newPlayerName[teamIndex] = "";
+            render();
+          }
+        }
+
+        function renderScores() {
+          let scoreDiv = document.getElementById("scores");
+          if (!scoreDiv) {
+            scoreDiv = document.createElement("div");
+            scoreDiv.id = "scores";
+            document.getElementById("app").appendChild(scoreDiv);
+          }
+          scoreDiv.innerHTML = "";
+
+          const row = document.createElement("div");
+          row.className = "row";
+
+          teams.forEach((team, teamIndex) => {
+            const col = document.createElement("div");
+            col.className = "col";
+            col.innerHTML = `
+              <h3>${team.name}: ${team.points} pts</h3>
+              <div>
+                ${team.players
+                  .map((player, playerIndex) => {
+                    if (
+                      editingIndex &&
+                      editingIndex.teamIndex === teamIndex &&
+                      editingIndex.playerIndex === playerIndex
+                    ) {
+                      return `
+                      <input type="text" value="${editedName}" 
+                        onblur="handleNameSave(${teamIndex}, ${playerIndex})"
+                        oninput="editedName=this.value" 
+                        onkeydown="if(event.key==='Enter') handleNameSave(${teamIndex}, ${playerIndex})" />
+                      
+                    `;
+                    } else {
+                      return `<p onclick="handleNameClick(${teamIndex}, ${playerIndex})">${player.name}</p>`;
+                    }
+                  })
+                  .join("")}
+              </div>
+              <div class="add-player-container"> 
+                <input type="text" placeholder="New player"
+                  value="${newPlayerName[teamIndex] || ""}"
+                  oninput="handleNewPlayerInput(${teamIndex}, this.value)"
+                  onkeydown="if(event.key==='Enter') handleAddPlayer(${teamIndex})" />
+                <button onclick="handleAddPlayer(${teamIndex})">Add</button>
+              </div>
+            `;
+            row.appendChild(col);
+          });
+
+          scoreDiv.appendChild(row);
+        }
+
+        /*
+        Adjust seconds as needed - currently set to 30
+        If adjusting, make sure to change in resetTimer() function below as well
+        */
+        let seconds = 30;
+        let milliseconds = 0;
+        let timerInterval = null;
+
+        function startTimer() {
+          if (timerInterval) return;
+          timerInterval = setInterval(() => {
+            if (milliseconds > 0) {
+              milliseconds--;
+            } else if (seconds > 0) {
+              seconds--;
+              milliseconds = 99;
+            } else {
+              clearInterval(timerInterval);
+              timerInterval = null;
+            }
+            const timeEl = document.getElementById("timer-display");
+            if (timeEl) {
+              timeEl.textContent = `${seconds}.${milliseconds
+                .toString()
+                .padStart(2, "0")}`;
+            }
+          }, 10);
+        }
+
+        function stopTimer() {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+
+        function resetTimer() {
+          stopTimer();
+          seconds = 30;
+          milliseconds = 0;
+
+          const timeEl = document.getElementById("timer-display");
+          if (timeEl) {
+            timeEl.textContent = `${seconds}.${milliseconds
+              .toString()
+              .padStart(2, "0")}`;
+          }
+        }
+
+        function handleQuestionClick(catIndex, questionId) {
+          const points = (questionId + 1) * 100;
+          clickedQuestions[catIndex][questionId] = true;
+          currentCategory = categories[catIndex];
+          currentPoints = points;
+          currentQuestion = questions[catIndex][questionId];
+          currentAnswer = answers[catIndex][questionId];
+          showModal = true;
+          render();
+        }
+
+        function closeModal() {
+          showModal = false;
+          resetTimer();
+          render();
+        }
+
+        function addPointsToTeam(teamIndex) {
+          teams[teamIndex].points += currentPoints;
+          closeModal();
+        }
+
+        function renderModal() {
+          const modalRoot = document.getElementById("modal");
+          modalRoot.innerHTML = "";
+
+          if (!showModal) return;
+
+          const modal = document.createElement("div");
+          modal.className = "modal-overlay"; 
+
+          modal.innerHTML = `
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2>${currentCategory} for ${currentPoints} points</h2>
+                <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+              </div>
+              <p class="modal-question">${currentQuestion}</p>
+              <hr />
+              <div class="modal-timer-container">
+                <span id="timer-display">${seconds}.${milliseconds
+            .toString()
+            .padStart(2, "0")}</span>
+                <div class="timer-buttons">
+                  <button onclick="startTimer()">Start</button>
+                  <button onclick="stopTimer()">Stop</button>
+                  <button onclick="resetTimer()">Reset</button>
+                </div>
+              </div>
+              <hr />
+              <div>
+                <button class="show-answer-btn" onclick="this.nextElementSibling.style.display='block'">Show Answer</button>
+                <div style="display:none;">
+                  <p class="answer-text">${currentAnswer}</p>
+                </div>
+              </div>
+              <hr />
+              <div class="modal-points">
+                <p>Give points to:</p>
+                <div>
+                  ${teams
+                    .map(
+                      (team, i) =>
+                        `<button onclick="addPointsToTeam(${i})">${team.name}</button>`
+                    )
+                    .join(" ")}
+                </div>
+              </div>
+            </div>
+          `;
+          modalRoot.appendChild(modal);
+        }
+
+        function render() {
+          renderTeamHeader();
+          renderScores();
+          renderBoard();
+          renderModal();
+        }
+
+        let newTeamName = "";
+
+        function handleTeamNameInput(value) {
+          newTeamName = value;
+        }
+
+        function handleAddTeam() {
+          const name = newTeamName.trim();
+          if (name && !teams.some((t) => t.name === name)) {
+            teams.push({ name, points: 0, players: [] });
+            newTeamName = "";
+            render();
+          }
+        }
+
+        window.closeModal = closeModal;
+        window.startTimer = startTimer;
+        window.stopTimer = stopTimer;
+        window.resetTimer = resetTimer;
+        window.addPointsToTeam = addPointsToTeam;
+        window.handleNameClick = handleNameClick;
+        window.handleNameSave = handleNameSave;
+        window.handleNewPlayerInput = handleNewPlayerInput;
+        window.handleAddPlayer = handleAddPlayer;
+        window.editedName = editedName;
+        window.handleTeamNameInput = handleTeamNameInput;
+        window.handleAddTeam = handleAddTeam;
+        render();
+      };
+    </script>
+  </body>
+</html>
